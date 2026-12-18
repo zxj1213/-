@@ -9,6 +9,8 @@ class Settings(BaseSettings):
     API_TOKEN: str = ""
     CORS_ORIGINS: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
     AUTH_PUBLIC_REGISTRATION: bool = False
+    # 演示环境允许公网 HTTP 登录(密码明文传输，仅限演示；正式环境务必保持 false + HTTPS)
+    AUTH_ALLOW_INSECURE_HTTP: bool = False
     # 数据库：默认 SQLite 便于演示，生产使用华为云 RDS (MySQL)
     DATABASE_URL: str = "sqlite:///./studyflow.db"
     # 缓存：留空则跳过 Redis

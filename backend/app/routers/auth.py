@@ -53,7 +53,11 @@ def _origin(request: Request):
     if (
         not source or source.netloc.lower() != request.headers.get("host", "").lower()
         or request.headers.get("sec-fetch-site", "same-origin") != "same-origin"
-        or (source.scheme != "https" and not (source.scheme == "http" and source.hostname in {"localhost", "127.0.0.1", "::1"}))
+        or (
+            source.scheme != "https"
+            and not settings.AUTH_ALLOW_INSECURE_HTTP
+            and not (source.scheme == "http" and source.hostname in {"localhost", "127.0.0.1", "::1"})
+        )
     ):
         logger.warning("auth_origin_rejected")
         raise HTTPException(403, "Auth requires a trusted same-origin HTTPS site or local loopback")
@@ -81,13 +85,14 @@ def _account_header(request: Request) -> str:
 
 
 def _clear_cookie(response: Response):
-    response.delete_cookie(auth.COOKIE, path=auth.COOKIE_PATH, secure=True, httponly=True, samesite="strict")
+    response.delete_cookie(auth.COOKIE, path=auth.COOKIE_PATH,
+                           secure=not settings.AUTH_ALLOW_INSECURE_HTTP, httponly=True, samesite="strict")
 
 
 def _tokens(response: Response, account_id: str, tokens):
     access, refresh, access_ttl, refresh_ttl = tokens
     response.set_cookie(auth.COOKIE, refresh, max_age=refresh_ttl, path=auth.COOKIE_PATH,
-                        secure=True, httponly=True, samesite="strict")
+                        secure=not settings.AUTH_ALLOW_INSECURE_HTTP, httponly=True, samesite="strict")
     return {"access_token": access, "expires_in": access_ttl, "account_id": account_id}
 
 

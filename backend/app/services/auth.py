@@ -6,12 +6,15 @@ from time import time
 from sqlalchemy import Boolean, ForeignKey, Integer, String, delete, select, update
 from sqlalchemy.orm import Mapped, mapped_column
 
+from app.config import settings
 from app.database import Base, SessionLocal
 
 
 ACCESS_SECONDS = 15 * 60
 REFRESH_SECONDS = 7 * 24 * 60 * 60
-COOKIE = "__Secure-studyflow_refresh"
+# 浏览器拒绝在 HTTP 下存储 __Secure- 前缀的 Cookie；
+# 演示环境(AUTH_ALLOW_INSECURE_HTTP=true)改用无前缀名称，正式环境保持 __Secure- 前缀。
+COOKIE = "studyflow_refresh" if settings.AUTH_ALLOW_INSECURE_HTTP else "__Secure-studyflow_refresh"
 COOKIE_PATH = "/api/auth"
 
 
